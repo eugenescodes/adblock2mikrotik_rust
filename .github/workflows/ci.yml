@@ -10,23 +10,19 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint-and-test:
     name: Lint and test
     runs-on: ubuntu-latest
-    concurrency:
-      group: lint-and-test-${{ github.ref }}
-      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Configure git identity
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Lint and check Markdown
         uses: rvben/rumdl@78baf2eacf51b8080050a7c3d14764846911b388 # v0.3.7
@@ -56,12 +52,28 @@ jobs:
       - name: Run doc tests
         run: cargo test --locked --doc
 
+  workflow-security:
+    name: Audit GitHub Actions workflows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          persona: pedantic
+          strict-collection: true
+          advanced-security: false
+          annotations: true
+
   docker-build:
     name: Build and scan Docker image
     runs-on: ubuntu-latest
-    concurrency:
-      group: docker-build-${{ github.ref }}
-      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

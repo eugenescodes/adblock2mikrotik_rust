@@ -132,9 +132,9 @@ jobs:
     needs: generate
     if: needs.generate.outputs.changed == 'true'
     permissions:
-      contents: read
-      pages: write
-      id-token: write
+      contents: read # Required by the reusable Pages workflow.
+      pages: write # Required to deploy the Pages artifact.
+      id-token: write # Required for GitHub Pages deployment.
     uses: $/.github/workflows/publish-hosts.yml
     with:
       artifact-name: hosts-publish-${{ github.run_id }}-${{ github.run_attempt }}

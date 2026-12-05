@@ -17,9 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read
-      pages: write
-      id-token: write
+      contents: read # Required to read the workflow artifact.
+      pages: write # Required to deploy the Pages artifact.
+      id-token: write # Required for GitHub Pages deployment.
     concurrency:
       group: github-pages
       cancel-in-progress: false

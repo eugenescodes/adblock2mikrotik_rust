@@ -270,8 +270,9 @@ For more Hagezi lists, visit the
 ## Development
 
 This project uses [Cargo](https://doc.rust-lang.org/cargo/) for dependency
-management, [Clippy](https://github.com/rust-lang/rust-clippy) for linting, and
-[rustfmt](https://github.com/rust-lang/rustfmt) for formatting. The Rust
+management, [Clippy](https://github.com/rust-lang/rust-clippy) for linting,
+[rustfmt](https://github.com/rust-lang/rustfmt) for formatting, and
+[zizmor](https://docs.zizmor.sh/) to audit GitHub Actions workflows. The Rust
 toolchain channel is set to `stable` in `rust-toolchain.toml`; the minimum Rust
 version is specified by `rust-version` in `Cargo.toml`.
 
@@ -322,13 +323,13 @@ cargo fmt --all
 
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
-| [CI](.github/workflows/ci.yml) | Pushes to `main`, pull requests targeting `main`, manual | Formats Markdown and Rust on pushes, runs Clippy and tests, and builds the Docker image |
+| [CI](.github/workflows/ci.yml) | Pushes to `main`, pull requests targeting `main`, manual | Checks Markdown and Rust formatting, audits GitHub Actions with zizmor, runs Clippy and tests, and builds the Docker image |
 | [Update hosts](.github/workflows/update-hosts.yml) | Every four hours, manual | Generates and compares `hosts.txt`, then invokes the publishing workflow |
 | [Publish hosts](.github/workflows/publish-hosts.yml) | Called by `Update hosts` | Deploys to GitHub Pages only if the domain list changed |
 
-On pushes and pull requests, CI checks formatting, lints, tests, and builds the
-Docker image. It does not auto-commit formatting fixes or publish a Docker
-image.
+On pushes and pull requests, CI checks formatting, audits the workflows, runs
+tests, and builds the Docker image. It does not auto-commit formatting fixes or
+publish a Docker image.
 
 ## Contributing
 
