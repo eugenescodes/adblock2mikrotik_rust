@@ -1,6 +1,5 @@
 name: CI
 
-# Jobs default to read-only. Only the push-only formatter job needs to commit.
 permissions:
   contents: read
 
@@ -11,24 +10,20 @@ on:
     branches: [main]
   workflow_dispatch:
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  # Auto-fix formatting on pushes, isolated from jobs that run project code.
-  format-and-commit:
-    if: github.event_name == 'push'
+  lint-and-test:
+    name: Lint and test
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    concurrency:
+      group: lint-and-test-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
+<<<<<<< HEAD
       - name: Configure git identity
         run: |
           git config --global user.name "github-actions[bot]"
@@ -36,33 +31,15 @@ jobs:
 
       - name: Lint and fix Markdown
         uses: rvben/rumdl@78baf2eacf51b8080050a7c3d14764846911b388 # v0.3.7
+=======
+      - name: Lint and check Markdown
+        uses: rvben/rumdl@a7a8434abe60f64239ea05624885f9bad66a1026 # v0.2.79
+>>>>>>> 8ef298c (Update CI workflows and README for improved functionality and clarity)
         with:
-          command: fmt
+          command: check
 
-      - name: Run cargo fmt
-        run: cargo fmt --all
-
-      - name: Commit and push formatting fixes
-        run: |
-          export GIT_MERGE_AUTOEDIT=no
-          export GIT_TERMINAL_PROMPT=0
-          BRANCH_NAME="${GITHUB_REF_NAME}"
-          if [ -n "$(git status --porcelain)" ]; then
-            git add .
-            git commit -m "Auto-fix formatting (cargo fmt)"
-            git pull --rebase --no-edit origin "$BRANCH_NAME"
-            git push origin "HEAD:refs/heads/$BRANCH_NAME"
-          else
-            echo "No formatting changes to commit."
-          fi
-
-  lint-and-test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - name: Check Rust formatting
+        run: cargo fmt --all --check
 
       - name: Cache cargo registry
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -84,10 +61,12 @@ jobs:
       - name: Run doc tests
         run: cargo test --locked --doc
 
-  # Skip Docker builds on pull requests to save CI minutes.
   docker-build:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    name: Build and scan Docker image
     runs-on: ubuntu-latest
+    concurrency:
+      group: docker-build-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,6 +86,16 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Verify image — binary runs, no network
+      - name: Smoke test Docker image
         run: |
           docker run --rm --network none adblock2mikrotik_rust:ci-test --version
+
+      - name: Scan image for vulnerabilities (report only)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: adblock2mikrotik_rust:ci-test
+          format: table
+          exit-code: "0"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
