@@ -23,18 +23,13 @@ jobs:
         with:
           persist-credentials: false
 
-<<<<<<< HEAD
       - name: Configure git identity
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Lint and fix Markdown
-        uses: rvben/rumdl@78baf2eacf51b8080050a7c3d14764846911b388 # v0.3.7
-=======
       - name: Lint and check Markdown
-        uses: rvben/rumdl@a7a8434abe60f64239ea05624885f9bad66a1026 # v0.2.79
->>>>>>> 8ef298c (Update CI workflows and README for improved functionality and clarity)
+        uses: rvben/rumdl@78baf2eacf51b8080050a7c3d14764846911b388 # v0.3.7
         with:
           command: check
 
