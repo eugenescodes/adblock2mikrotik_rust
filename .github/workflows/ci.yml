@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
 
       - name: Lint and check Markdown
-        uses: rvben/rumdl@78baf2eacf51b8080050a7c3d14764846911b388 # v0.3.7
+        uses: rvben/rumdl@77222b8817202baa27de547c45cc8bc4b3dd0518 # v0.3.10
         with:
           command: check
 
