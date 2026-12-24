@@ -16,6 +16,7 @@ updates:
       interval: daily
     cooldown:
       default-days: 7
+    versioning-strategy: increase
   
   # Configuration for Rust dependencies managed by rust-toolchain
   - package-ecosystem: rust-toolchain
